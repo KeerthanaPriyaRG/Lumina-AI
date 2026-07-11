@@ -72,6 +72,23 @@ http://127.0.0.1:5000/
 - Uploaded files are temporarily stored in the uploads folder and removed after processing.
 - If the Gemini API is unavailable, the app will return a friendly fallback response.
 
+## Author
+
+**Keerthana Priya R G**
+
+B.E. Computer Science and Engineering (Cyber Security)
+
+KCG College of Technology
+
 ## License
 
 This project is for educational and personal use.
+
+## Future Enhancements
+
+- User Login & Registration
+- Cloud Database Integration
+- Multi-user Chat History
+- AI Image Generation
+- Multiple AI Model Support
+- Mobile Responsive UI Improvements
