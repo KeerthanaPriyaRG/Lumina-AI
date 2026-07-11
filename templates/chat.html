@@ -1,102 +1,210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Lumina AI</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina AI Workspace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<body>
+<body data-theme="dark" data-accent="indigo" data-font="medium">
 
 <div class="sidebar">
+    <div class="logo">
+        <i class="fa-solid fa-brain"></i>
+        <h2>Lumina AI</h2>
+    </div>
+    <p class="tagline">Think Beyond.<br>Create Brighter.</p>
 
-<div class="logo">
+    <button onclick="newChat()" class="sidebar-action-btn">
+        <i class="fa-solid fa-plus"></i> New Chat
+    </button>
 
-<i class="fa-solid fa-brain"></i>
+    <div class="sidebar-search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="chatSearchInput" placeholder="Search conversations..." oninput="filterRecentChats()">
+    </div>
 
-<h2>Lumina AI</h2>
+    <div class="history">
+        <h3>Recent Chats</h3>
+        <p id="emptyHistory">No chats yet</p>
+        <div id="historyList"></div>
+    </div>
 
-</div>
+    <div class="security-toolkit-section">
+        <h3><i class="fa-solid fa-shield-halved"></i> Security Tools</h3>
+        <div class="security-tools-grid">
+            <button onclick="openSecurityTool('password')" title="Password Evaluator"><i class="fa-solid fa-key"></i></button>
+            <button onclick="openSecurityTool('crypto')" title="Base64/Hash Engine"><i class="fa-solid fa-lock"></i></button>
+            <button onclick="openSecurityTool('network')" title="DNS & Headers Lookup"><i class="fa-solid fa-network-wired"></i></button>
+        </div>
+    </div>
 
-<p class="tagline">
-
-Think Beyond.<br>Create Brighter.
-
-</p>
-
-<button>
-
-<i class="fa-solid fa-plus"></i>
-
-New Chat
-
-</button>
-
-<div class="history">
-
-<h3>Recent Chats</h3>
-
-<p>No chats yet</p>
-
-</div>
-
+    <div class="sidebar-footer">
+        <button onclick="openSettingsModal()" class="settings-trigger-btn">
+            <i class="fa-solid fa-gear"></i> Settings Panel
+        </button>
+    </div>
 </div>
 
 <div class="main">
+    <div class="top-nav-bar">
+        <span class="active-chat-title-display" id="activeChatTitleHeader">Lumina Core Intelligence</span>
+        <div class="utility-actions-wrapper" id="chatActionMenu" style="display:none;">
+            <button onclick="triggerRenameActiveChat()" class="nav-util-btn" title="Rename Conversation"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="triggerDeleteActiveChat()" class="nav-util-btn danger" title="Delete Conversation"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="toggleExportMenu(event)" class="nav-util-btn" title="Export Stream Content"><i class="fa-solid fa-download"></i></button>
+            
+            <div class="dropdown-export-menu" id="exportMenuDropdown">
+                <button onclick="executeDataExport('txt')"><i class="fa-solid fa-file-lines"></i> Plain Text (.txt)</button>
+                <button onclick="executeDataExport('md')"><i class="fa-solid fa-hashtag"></i> Markdown (.md)</button>
+            </div>
+        </div>
+    </div>
 
-<h1>👋 Welcome to Lumina AI</h1>
+    <div class="welcome-container" id="welcomeScreen">
+        <h1>👋 Welcome to Lumina AI</h1>
+        <h3>Think Beyond. Create Brighter.</h3>
+        <p>How can I help you today?</p>
 
-<h3>Think Beyond. Create Brighter.</h3>
+        <div class="suggestions">
+            <div class="suggestion" onclick="fillPrompt('Summarize this article')">
+                <i class="fa-solid fa-file-lines"></i>
+                Summarize an Article
+            </div>
+            <div class="suggestion" onclick="fillPrompt('Generate Python code')">
+                <i class="fa-solid fa-code"></i>
+                Generate Python Code
+            </div>
+            <div class="suggestion" onclick="fillPrompt('Write a professional email')">
+                <i class="fa-solid fa-envelope"></i>
+                Write a Professional Email
+            </div>
+            <div class="suggestion" onclick="fillPrompt('Explain Generative AI')">
+                <i class="fa-solid fa-book-open"></i>
+                Explain Generative AI
+            </div>
+        </div>
+    </div>
 
-<p>How can I help you today?</p>
+    <div id="chatBox" class="chat-messages"></div>
 
-<div class="suggestions">
+    <div class="attachment-preview-strip" id="filePreviewStrip" style="display: none;">
+        <div class="preview-badge">
+            <i class="fa-solid fa-file-import"></i>
+            <span id="attachedFileNameDisplay">filename.txt</span>
+            <button onclick="clearAttachedFile()" title="Drop Attachment" class="clear-attach-btn">&times;</button>
+        </div>
+    </div>
 
-<i class="fa-solid fa-file-lines"></i>
+    <div class="chat-box">
+        <input type="file" id="fileAttachmentInputElement" style="display: none;" onchange="handleFileAttachmentSelection(event)" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx">
+        
+        <button class="mic-btn" id="attachmentTriggerActionBtn" onclick="triggerFilePicker()" title="Attach image or text document">
+            <i class="fa-solid fa-paperclip"></i>
+        </button>
 
-Summarize an Article
+        <button class="mic-btn" id="micRecordingControlBtn" onclick="startVoice()" title="Toggle voice input language modules">
+            <i class="fa-solid fa-microphone"></i>
+        </button>
 
-<i class="fa-solid fa-code"></i>
+        <input id="userInput" type="text" placeholder="Ask anything... (Tamil / English supported)">
 
-Generate Python Code
-
-<i class="fa-solid fa-envelope"></i>
-
-Write a Professional Email
-
-<i class="fa-solid fa-book-open"></i>
-
-Explain Generative AI
-
+        <button id="sendBtn" title="Dispatch prompt execution packet">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
 </div>
 
-<div class="chat-box">
-
-<input
-type="text"
-placeholder="Ask anything...">
-
-<button>Send</button>
-
+<div class="modal-backdrop-overlay" id="settingsModalContainer" onclick="closeSettingsModal()">
+    <div class="modal-card-box" onclick="event.stopPropagation()">
+        <div class="modal-head-row">
+            <h3><i class="fa-solid fa-gear"></i> System Configurations</h3>
+            <button class="close-modal-x" onclick="closeSettingsModal()">&times;</button>
+        </div>
+        <div class="modal-body-content">
+            <div class="config-option-item">
+                <label>Interface Scheme Theme</label>
+                <select id="themeSelectField" onchange="applyUserConfigurationSettings()">
+                    <option value="dark">Deep Obsidian Space (Dark)</option>
+                    <option value="light">Frosted Arctic Slate (Light)</option>
+                </select>
+            </div>
+            <div class="config-option-item">
+                <label>Accent Visual Core Theme Color</label>
+                <select id="accentSelectField" onchange="applyUserConfigurationSettings()">
+                    <option value="indigo">Neon Indigo</option>
+                    <option value="cyan">Electric Cyan</option>
+                    <option value="purple">Vibrant Amethyst</option>
+                </select>
+            </div>
+            <div class="config-option-item">
+                <label>Layout Readability Font Scale</label>
+                <select id="fontSelectField" onchange="applyUserConfigurationSettings()">
+                    <option value="small">Compact (13px)</option>
+                    <option value="medium">Standard Pro (14.5px)</option>
+                    <option value="large">Magnified Executive (16px)</option>
+                </select>
+            </div>
+            <hr class="modal-divider-bar">
+            <button onclick="executeSystemWipePurge()" class="danger-action-block-btn"><i class="fa-solid fa-dumpster-fire"></i> Purge All Conversations Memory</button>
+        </div>
+    </div>
 </div>
 
+<div class="modal-backdrop-overlay" id="securityModalContainer" onclick="closeSecurityModal()">
+    <div class="modal-card-box expanded" onclick="event.stopPropagation()">
+        <div class="modal-head-row">
+            <h3><span id="securityToolModalHeaderTitle">🛡 Security Subsystem Terminal</span></h3>
+            <button class="close-modal-x" onclick="closeSecurityModal()">&times;</button>
+        </div>
+        <div class="modal-body-content">
+            <div class="security-sub-panel" id="secPanelPassword" style="display:none;">
+                <div class="config-option-item">
+                    <label>Evaluate or Auto-Generate Complex Strings</label>
+                    <div class="horizontal-input-group">
+                        <input type="text" id="secPasswordInputField" placeholder="Type a password to test..." oninput="runPasswordStrengthAnalysis()">
+                        <button onclick="generateComplexPasswordString()" class="inline-util-action-btn">Generate</button>
+                    </div>
+                    <div class="password-metrics-meter" id="passStrengthMeterOutput" style="margin-top:12px; font-weight:600; font-size:13px;">Strength: Awaiting Input...</div>
+                </div>
+            </div>
+
+            <div class="security-sub-panel" id="secPanelCrypto" style="display:none;">
+                <div class="config-option-item">
+                    <label>String Mutation Target Input Data Context</label>
+                    <textarea id="secCryptoTextArea" placeholder="Enter plaintext, hash, or base64 data here..." rows="3" style="width:100%; background:#0b0f19; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; color:white; outline:none; resize:none;"></textarea>
+                    <div class="horizontal-button-row" style="margin-top:10px; display:flex; gap:8px;">
+                        <button class="inline-util-action-btn" onclick="runCryptoOperation('hash')">SHA-256 Hash</button>
+                        <button class="inline-util-action-btn" onclick="runCryptoOperation('b64e')">Base64 Encode</button>
+                        <button class="inline-util-action-btn" onclick="runCryptoOperation('b64d')">Base64 Decode</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-sub-panel" id="secPanelNetwork" style="display:none;">
+                <div class="config-option-item">
+                    <label>Domain Resolution / Endpoint Target URL</label>
+                    <div class="horizontal-input-group">
+                        <input type="text" id="secNetworkTargetInput" placeholder="google.com or https://example.com">
+                        <button onclick="runNetworkSecurityLookup('dns')" class="inline-util-action-btn">DNS Lookup</button>
+                        <button onclick="runNetworkSecurityLookup('headers')" class="inline-util-action-btn">Analyze Headers</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-terminal-output-box">
+                <div class="terminal-header-bar">STDOUT TERMINAL REPORT</div>
+                <pre id="securityTerminalStdoutBox">Awaiting toolkit action sequence injection operation status...</pre>
+            </div>
+        </div>
+    </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
 </body>
-
 </html>
